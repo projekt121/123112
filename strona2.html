@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nasze Wspomnienia 💖</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #ffd6e7 0%, #ffb3d9 45%, #ffcce6 100%);
+      overflow-x: hidden;
+      position: relative;
+      padding: 28px 16px 70px;
+      color: #801a4b;
+    }
+
+    /* Nieruchome tło z płynnymi kształtami */
+    .bg-blobs {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(55px);
+      opacity: 0.85;
+      animation: floatBlob 14s infinite alternate ease-in-out;
+      will-change: transform;
+    }
+
+    .blob-1 {
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, #ff4da6, #ff85c2);
+      top: -90px;
+      left: -70px;
+    }
+
+    .blob-2 {
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, #ff70b8, #ffd1e8);
+      bottom: -80px;
+      right: -60px;
+      animation-delay: -5s;
+    }
+
+    .blob-3 {
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, #ff99cc, #ff3399);
+      top: 45%;
+      left: 50%;
+      transform: translateX(-50%);
+      animation-delay: -9s;
+    }
+
+    @keyframes floatBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(32px, -28px) scale(1.07); }
+      100% { transform: translate(-25px, 22px) scale(0.95); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    .glass-island {
+      border-radius: 36px;
+      background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.56) 0%,
+        rgba(255, 228, 242, 0.32) 100%
+      );
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 2px solid rgba(255, 255, 255, 0.78);
+      box-shadow:
+        0 20px 50px rgba(230, 57, 138, 0.2),
+        inset 0 2px 3px rgba(255, 255, 255, 0.9),
+        inset 0 -4px 12px rgba(255, 105, 180, 0.16);
+    }
+
+    /* 1. Osobna wyspa u góry z napisem */
+    .top-island {
+      padding: 42px 28px;
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    .candy-heading {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.95rem, 7.5vw, 3.2rem);
+      font-weight: 700;
+      line-height: 1.18;
+      background: linear-gradient(180deg, #ff2a85 0%, #d9006c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 10px rgba(255, 77, 166, 0.26));
+      margin-bottom: 10px;
+    }
+
+    .top-subtitle {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #a62664;
+    }
+
+    /* 2. Sekcja ze zdjęciami */
+    .photos-section {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    .photo-card {
+      padding: 18px;
+      opacity: 0;
+      transform: translateY(45px) scale(0.95);
+      transition:
+        opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.3s ease;
+    }
+
+    .photo-card:nth-child(odd) {
+      transform: translateY(45px) scale(0.95) rotate(-1deg);
+    }
+
+    .photo-card:nth-child(even) {
+      transform: translateY(45px) scale(0.95) rotate(1deg);
+    }
+
+    .photo-card.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1) rotate(0deg);
+    }
+
+    @media (hover: hover) {
+      .photo-card.visible:hover {
+        transform: translateY(-6px) scale(1.015);
+        box-shadow:
+          0 28px 65px rgba(230, 57, 138, 0.28),
+          inset 0 2px 4px rgba(255, 255, 255, 0.95);
+      }
+
+      .photo-card:hover .photo-wrapper img {
+        transform: scale(1.04);
+      }
+    }
+
+    .photo-wrapper {
+      width: 100%;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.4);
+      aspect-ratio: 16 / 10;
+    }
+
+    .photo-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s ease;
+    }
+
+    .photo-caption {
+      margin-top: 14px;
+      padding: 0 6px;
+      text-align: center;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.28rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: #d9006c;
+    }
+
+    /* 3. Ankieta na końcu strony */
+    .poll-island {
+      padding: 42px 24px;
+      text-align: center;
+      margin-top: 10px;
+      opacity: 0;
+      transform: translateY(40px) scale(0.95);
+      transition:
+        opacity 0.7s ease,
+        transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .poll-island.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .poll-question {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.65rem, 6.5vw, 2.5rem);
+      font-weight: 700;
+      line-height: 1.2;
+      background: linear-gradient(180deg, #ff2a85 0%, #cc005c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .poll-desc {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #99265c;
+      margin-bottom: 26px;
+    }
+
+    .poll-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .candy-btn {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.28rem;
+      font-weight: 700;
+      color: #ffffff;
+      padding: 15px 38px;
+      min-width: 145px;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      touch-action: manipulation;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+    }
+
+    .candy-btn::before {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 14%;
+      width: 72%;
+      height: 36%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0));
+      pointer-events: none;
+    }
+
+    .btn-yes {
+      background: linear-gradient(180deg, #ff7eb9 0%, #ff2a85 55%, #d9006c 100%);
+      box-shadow:
+        0 10px 25px rgba(255, 42, 133, 0.42),
+        inset 0 3px 4px rgba(255, 255, 255, 0.78),
+        inset 0 -4px 6px rgba(179, 0, 80, 0.35);
+    }
+
+    .btn-no {
+      background: linear-gradient(180deg, #f3a6c8 0%, #d9669b 55%, #b33c74 100%);
+      box-shadow:
+        0 10px 22px rgba(179, 60, 116, 0.32),
+        inset 0 3px 4px rgba(255, 255, 255, 0.7),
+        inset 0 -4px 6px rgba(128, 26, 75, 0.3);
+    }
+
+    @media (hover: hover) {
+      .btn-yes:hover {
+        transform: translateY(-4px) scale(1.06);
+        box-shadow:
+          0 16px 32px rgba(255, 42, 133, 0.55),
+          inset 0 3px 5px rgba(255, 255, 255, 0.85),
+          inset 0 -4px 6px rgba(179, 0, 80, 0.35);
+      }
+
+      .btn-no:hover {
+        transform: translateY(-3px) scale(1.03);
+      }
+    }
+
+    .candy-btn:active {
+      transform: translateY(1px) scale(0.95);
+    }
+
+    .poll-result {
+      margin-top: 24px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      line-height: 1.35;
+      color: #d9006c;
+      min-height: 36px;
+      opacity: 0;
+      transform: scale(0.9);
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .poll-result.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Dopasowanie pod telefony */
+    @media (max-width: 540px) {
+      body {
+        padding: 20px 14px 56px;
+      }
+
+      .container {
+        gap: 24px;
+      }
+
+      .glass-island {
+        border-radius: 28px;
+      }
+
+      .top-island {
+        padding: 32px 20px;
+      }
+
+      .top-subtitle {
+        font-size: 0.96rem;
+      }
+
+      .photos-section {
+        gap: 22px;
+      }
+
+      .photo-card {
+        padding: 14px;
+      }
+
+      .photo-wrapper {
+        border-radius: 20px;
+        aspect-ratio: 4 / 3;
+      }
+
+      .photo-caption {
+        font-size: 1.12rem;
+        margin-top: 12px;
+      }
+
+      .poll-island {
+        padding: 34px 18px;
+      }
+
+      .poll-buttons {
+        gap: 12px;
+      }
+
+      .candy-btn {
+        flex: 1 1 130px;
+        padding: 14px 20px;
+        font-size: 1.18rem;
+        min-width: 0;
+      }
+
+      .poll-result {
+        font-size: 1.15rem;
+      }
+
+      .blob-1 { width: 260px; height: 260px; }
+      .blob-2 { width: 240px; height: 240px; }
+      .blob-3 { width: 190px; height: 190px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div class="container">
+
+    <!-- 1. OSOBNA WYSPA U GÓRY Z NAPISEM -->
+    <header class="glass-island top-island">
+      <h1 class="candy-heading">Nasza Słodka Historia ✨</h1>
+      <p class="top-subtitle">Zjedź niżej, żeby zobaczyć nasze chwile 💖</p>
+    </header>
+
+    <!-- 2. ZDJĘCIA POJAWIAJĄCE SIĘ PRZY ZJEŻDŻANIU W DÓŁ -->
+    <section class="photos-section">
+
+      <article class="glass-island photo-card reveal">
+        <div class="photo-wrapper">
+          <img src="ZDJ1.png" alt="Wspomnienie 1" />
+        </div>
+        <p class="photo-caption">23.07.2024 – Od tego wszystko się zaczęło 🍬</p>
+      </article>
+
+      <article class="glass-island photo-card reveal">
+        <div class="photo-wrapper">
+          <img src="ZDJ2.png" alt="Wspomnienie 2" />
+        </div>
+        <p class="photo-caption">Wspolnie spedzony czas 🌸</p>
+      </article>
+
+      <article class="glass-island photo-card reveal">
+        <div class="photo-wrapper">
+          <img src="ZDJ3.png" alt="Wspomnienie 3" />
+        </div>
+        <p class="photo-caption">Jazda do klandusi 🍭</p>
+      </article>
+
+    </section>
+
+    <!-- 3. ANKIETA NA KOŃCU STRONY (TAK / NIE) -->
+    <section class="glass-island poll-island reveal" id="pollSection">
+      <h2 class="poll-question">To jak... dalej razem? 💕</h2>
+      <p class="poll-desc">Wybierz swoją odpowiedź poniżej:</p>
+
+      <div class="poll-buttons">
+        <button class="candy-btn btn-yes" id="btnYes">TAK 💖</button>
+        <button class="candy-btn btn-no" id="btnNo">NIE 🙈</button>
+      </div>
+
+      <div class="poll-result" id="pollResult"></div>
+    </section>
+
+  </div>
+
+  <script>
+    const revealElements = document.querySelectorAll('.reveal');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, {
+      threshold: 0.12
+    });
+
+    revealElements.forEach((el) => observer.observe(el));
+
+    const btnYes = document.getElementById('btnYes');
+    const btnNo = document.getElementById('btnNo');
+    const pollResult = document.getElementById('pollResult');
+
+    btnYes.addEventListener('click', () => {
+      pollResult.textContent = 'Jej! Najlepsza decyzja na świecie! 💖✨🍬';
+      pollResult.classList.add('show');
+    });
+
+    btnNo.addEventListener('click', () => {
+      pollResult.textContent = 'Oj, chyba palec Ci się omsknął! Kliknij TAK 😜🍭';
+      pollResult.classList.add('show');
+    });
+  </script>
+</body>
+</html>
